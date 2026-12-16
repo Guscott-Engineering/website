@@ -27,6 +27,24 @@ It's fully static — drop the whole folder on any static host:
 External dependencies are loaded from CDNs at runtime: Google Fonts
 (Comfortaa + JetBrains Mono) and [Lucide](https://lucide.dev) icons.
 
+## Mailgun test email
+
+The sample message can be sent from a trusted terminal using Node.js 20 or
+newer. Revoke the API key shared in the sample and create a replacement first.
+In a trusted Bash terminal, enter the replacement when prompted:
+
+```bash
+read -rs -p "Mailgun API key: " MAILGUN_API_KEY; echo
+export MAILGUN_API_KEY
+node scripts/mailgun-test.js
+unset MAILGUN_API_KEY
+```
+
+The script sends to `ayden@guscottengineering.com` from the sample Mailgun
+sandbox domain. Sandbox recipients must be authorized in Mailgun first.
+Mailgun accepting a message does not guarantee delivery. Keep the key out of
+the repository and browser code; GitHub Pages cannot run this script.
+
 ## Structure
 
 ```
