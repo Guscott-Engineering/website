@@ -1,0 +1,43 @@
+name: Staging preview
+on:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Assemble and check the public homepage
+        run: |
+          node build.js
+          test -s index.html
+          grep -qi '</html>' index.html
+          if grep -q '<!-- include:' index.html; then exit 1; fi
+          mkdir preview
+          cp -R index.html styles assets images app.js preview/
+          cp favicon.* apple-touch-icon.png cloudinary-config.json preview/
+          echo 'User-agent: *' > preview/robots.txt
+          echo 'Disallow: /' >> preview/robots.txt
+          sed -i 's|</head>|<meta name="robots" content="noindex,nofollow"></head>|' preview/index.html
+          grep -q noindex preview/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: staging-preview
+          path: preview/
+          if-no-files-found: error
+          retention-days: 7
