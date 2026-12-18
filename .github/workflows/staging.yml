@@ -16,10 +16,10 @@ jobs:
     environment: staging
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - name: Assemble and check the public homepage
@@ -35,7 +35,7 @@ jobs:
           echo 'Disallow: /' >> preview/robots.txt
           sed -i 's|</head>|<meta name="robots" content="noindex,nofollow"></head>|' preview/index.html
           grep -q noindex preview/index.html
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: staging-preview
           path: preview/
