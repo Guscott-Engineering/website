@@ -8,7 +8,7 @@ permissions:
 
 concurrency:
   group: staging-preview
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   preview:
@@ -111,3 +111,96 @@ jobs:
           path: preview/
           if-no-files-found: error
           retention-days: 7
+
+      - name: Publish checked preview to Hostinger staging
+        if: github.ref == 'refs/heads/develop' && github.repository == 'Guscott-Engineering/website'
+        env:
+          STAGE_USER: ${{ secrets.GE_STAGE_USER }}
+          STAGE_PASS: ${{ secrets.GE_STAGE_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import ftplib, io, os, re, socket, ssl, time, urllib.request
+          from pathlib import Path
+
+          site = 'relaxed-red-cod-90.hostingersite.com'
+          root = Path('preview')
+          sha = os.environ['GITHUB_SHA']
+          assert re.fullmatch('[a-f0-9]{40}', sha)
+          allowed = {'app.js','index.html','test-cms.html','staging-inventory.json','robots.txt',
+                     'favicon.ico','favicon.svg','apple-touch-icon.png'}
+          files = {}
+          for p in root.rglob('*'):
+              assert not p.is_symlink()
+              if p.is_dir():
+                  continue
+              rel = p.relative_to(root).as_posix()
+              assert re.fullmatch(r'[\w./ -]+', rel) and not any(x.startswith('.') for x in p.parts)
+              assert rel in allowed or (rel.split('/')[0] in {'styles','assets','images'} and
+                  p.suffix.lower() in {'.css','.png','.jpg','.jpeg','.webp','.svg','.js','.woff2','.avif'})
+              files[rel] = p.read_bytes()
+          assert allowed <= files.keys()
+          assert b'Staging' in files['index.html'] and b'noindex' in files['test-cms.html']
+          assert b'api.github.com' not in files['test-cms.html']
+          marker = ('<!-- staging-build ' + sha + ' -->').encode()
+          files['index.html'] = files['index.html'].replace(b'</head>', marker + b'</head>', 1)
+          assert marker in files['index.html']
+
+          def check_site():
+              url = 'https://' + site + '/?build=' + sha
+              with urllib.request.urlopen(url, timeout=20) as r:
+                  assert r.url == url and r.status == 200
+                  assert 'noindex' in r.headers.get('X-Robots-Tag','').lower()
+                  body = r.read()
+                  assert b'staging-inventory.json' in body and b'noindex' in body
+                  return marker in body
+
+          check_site()
+          # Only attempt TLS against the staging server, never fall back to cleartext.
+          ip = socket.gethostbyname(site)
+          for host in (site, 'ftp.' + site, 'srv957.hstgr.io'):
+              try:
+                  if socket.gethostbyname(host) != ip:
+                      continue
+                  ftp = ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=25)
+                  ftp.connect(ip,21)
+                  ftp.host = host
+                  ftp.auth()
+                  print('Verified FTPS certificate for', host)
+                  break
+              except (OSError,ftplib.Error) as err:
+                  print(host, str(err))
+          else:
+              raise RuntimeError('No verified FTPS endpoint. No credentials sent.')
+
+          def read(name):
+              data = io.BytesIO()
+              ftp.retrbinary('RETR ' + name, data.write)
+              return data.getvalue()
+
+          with ftp:
+              ftp.login(os.environ['STAGE_USER'],os.environ['STAGE_PASS'])
+              ftp.prot_p()
+              assert b'staging-inventory.json' in read('index.html')
+              assert b'This browser only' in read('test-cms.html')
+              assert b'noindex' in read('.htaccess')
+              for name in sorted(files, key=lambda n: n == 'index.html'):
+                  for parent in reversed(Path(name).parents):
+                      if str(parent) != '.':
+                          try:
+                              ftp.mkd(str(parent))
+                          except ftplib.error_perm:
+                              pass
+                  tmp = name + '.partial'
+                  ftp.storbinary('STOR ' + tmp, io.BytesIO(files[name]))
+                  ftp.rename(tmp,name)
+              assert read('index.html') == files['index.html']
+              assert read('test-cms.html') == files['test-cms.html']
+              assert read('staging-inventory.json') == files['staging-inventory.json']
+          for delay in (0,5,15,30):
+              time.sleep(delay)
+              if check_site():
+                  print('Verified staging release',sha)
+                  break
+          else:
+              raise RuntimeError('Preview version not visible')
+          PY
