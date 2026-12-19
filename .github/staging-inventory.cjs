@@ -1,8 +1,11 @@
-// Run only from the develop preview job. Read the CMS export without writing to it.
+// Generate a preview by default. --production-candidate only prepares files offline.
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const read = file => fs.readFileSync(file, 'utf8');
-const write = (file, data) => fs.writeFileSync('preview/' + file, data);
+const production = process.argv.includes('--production-candidate');
+const out = production ? 'production-candidate/' : 'preview/';
+fs.mkdirSync(out,{recursive:true});
+const write = (file, data) => fs.writeFileSync(out + file, data);
 const {cloudName, images: {hero, about, portfolio, machines: source}} =
   JSON.parse(read('cloudinary-config.json'));
 assert.match(cloudName, /^[\w-]+$/);
@@ -18,15 +21,6 @@ for (const [id, item] of Object.entries(source)) {
 }
 const inventory = JSON.stringify({cloudName,images:{hero,about,portfolio,machines}});
 const key = 'ge.preview.' + require('node:crypto').createHash('sha256').update(inventory).digest('hex').slice(0,16);
-write('staging-inventory.json',inventory);
-
-// Use the same four fields for initial HTML and enhanced cards.
-function summary(machine, escape) {
-  return '<dl class="inventory-specs">' + ['CPU','GPU','RAM','Storage']
-    .filter(k => machine.specs?.[k])
-    .map(k => '<div><dt>' + k + '</dt><dd>' + escape(machine.specs[k]) + '</dd></div>')
-    .join('') + '</dl>';
-}
 const escape = v => String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function initial(sold) {
   return Object.entries(machines).filter(([,m]) => m.sold === sold)
@@ -35,18 +29,6 @@ function initial(sold) {
       escape(m.price || 'Contact for price') + '</p>' + summary(m,escape) + '</article>')
     .join('') || (sold ? '' : '<p>No PCs currently available.</p>');
 }
-function gallery(config, machine) {
-  // Hold the sold workstation only while it shares the white PC's tag.
-  if (!machine.tag || (machine.id === 'm9' && machine.tag === 'PC6' &&
-      config.images.machines.m6?.tag === machine.tag)) return Promise.resolve([]);
-  return fetchCloudinaryImages(config.cloudName, machine.tag);
-}
-function responsive(url) {
-  return [400,720,1080,1440].map(w =>
-    url.replace('/upload/f_auto,q_auto/', '/upload/f_auto,q_auto,c_limit,w_' + w + '/') + ' ' + w + 'w'
-  ).join(', ');
-}
-
 // Keep existing CMS controls. Replace login and GitHub persistence in the preview only.
 const admin = read('admin.html')
   .replace(/<!-- Login Screen -->[\s\S]*?<!-- Admin Screen -->/, '')
@@ -81,55 +63,86 @@ refreshData();
   .replace('This will commit to the repo.', 'Only your browser copy will change.')
   .replace('<head>', `<head><meta name="robots" content="noindex,nofollow">
 <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'">`);
-const home = read('preview/index.html')
-  .replaceAll('cloudinary-config.json', 'staging-inventory.json')
-  .replace('const nextConfig = await response.json();',
-    `const nextConfig = JSON.parse(localStorage.getItem('${key}')) ?? await response.json();`)
-  .replace('<body>', '<body><aside style="position:fixed;bottom:0;left:0;z-index:99999;background:#112;color:white;padding:6px">Staging · Test copy · <a style="color:white" href="test-cms.html">Test CMS</a></aside>')
-  .replace('<head>', '<head><style>.inventory-specs{font-size:13px;margin:12px 0;line-height:1.45}.inventory-specs div{display:flex;gap:12px;justify-content:space-between;padding:6px 0;border-top:1px solid #8899aa44}.inventory-specs dd{text-align:right;margin:0;overflow-wrap:anywhere}.inventory-specs dt{font-weight:600}.ge-sold-card .inventory-specs{color:white}</style>')
-  .replaceAll('fetchCloudinaryImages(config.cloudName, machine.tag)', 'gallery(config, machine)')
-  .replace('async function fetchCloudinaryImages(cloudName, tag) {',
-    () => [summary,gallery,responsive].join('\n') + '\nasync function fetchCloudinaryImages(cloudName, tag) {')
-  .replace('/image/list/${tag}.json', '/image/list/${encodeURIComponent(tag)}.json')
-  .replaceAll('${file.public_id}.jpg', "${file.public_id.split('/').map(encodeURIComponent).join('/')}.jpg")
-  .replace('if (images.length === 0) continue;', '')
-  .replace('container.innerHTML = \'\';', '')
-  .replace("if (availSection) availSection.style.display = 'none';",
-    "container.innerHTML = '<p>No PCs currently available.</p>';")
-  .replace('for (const { machine, images } of machineDecks)',"container.innerHTML = ''; for (const { machine, images } of machineDecks)")
-  .replace('Ready to ship', 'Available PCs')
-  .replace(/Each machine is fully assembled,[^<]+/, 'Preview of the development inventory. Changes in the test CMS stay in this browser.')
-  .replace('const decks = [];\n    for (const machine of machines) {',
-    'const decks = [];\n    const photos = await Promise.all(machines.map(m => gallery(config,m)));\n    for (const machine of machines) {')
-  .replace('const images = await gallery(config, machine);','const images = photos[decks.length];')
-  .replace(/<img class="ge-cloudinary-image ge-machine-main" [^>]+>/g, img =>
-    "${mainImg ? `" + img.replace('alt="${titleAttr}"','srcset="${responsive(mainImg.secure_url)}" sizes="(max-width: 750px) 95vw, 480px" alt="${titleAttr} — build photo"') +
-    "` : '<span style=\"display:block;padding:20px;color:white\">Photos pending</span>'}")
-  .replace('imgEl.src = nextSrc;',`imgEl.src = nextSrc;
-  if (nextSrc.includes('/upload/f_auto,q_auto/')) {
-    imgEl.sizes = imgEl.id === 'ge-modal-img' ? '90vw' : '(max-width: 750px) 95vw, 480px';
-    imgEl.srcset = responsive(nextSrc);
-  }`)
-  .replace('${priceText}</p>', '${priceText}</p>${summary(machine,escapeHtmlText)}')
-  .replace('Portfolio build · sold</p>', 'Sold · ${escapeHtmlText(machine.price || "Price unavailable")}</p>${summary(machine,escapeHtmlText)}')
-  .replace('>${k}</span>', '>${escapeHtmlText(k)}</span>')
-  .replace('>${v}</span>', '>${escapeHtmlText(v)}</span>')
-  .replace('alt="${data.title} photo', 'alt="${escapeHtmlAttribute(data.title)} photo')
-  .replace('<!-- Machine cards injected by staging-inventory.json loader -->', () => initial(false))
-  .replace('<div id="sold-builds-carousel"', () => '<div id="sold-inventory" class="ge-avail-grid">' + initial(true) + '</div><div id="sold-builds-carousel"')
-  .replace('await loadSoldBuilds(config);',`await loadSoldBuilds(config);
-  const fallback = document.getElementById('sold-inventory');
-  if (fallback && (document.querySelector('.ge-sold-card') ||
-    !Object.values(config.images.machines).some(m => m.sold && !m.draft))) fallback.remove();`);
-assert.ok(home.includes('id="sold-inventory"') && home.includes('srcset=') && home.includes('photos[decks.length]'));
-for (const id of Object.keys(machines)) assert.ok(home.includes('data-listing="' + id + '"'));
-for (const html of [admin,home]) {
-  assert.ok(html.includes(key) && html.includes('staging-inventory.json') && html.includes('noindex'));
-  assert.doesNotMatch(html, /api\.github|gh_pat|Authorization:|getPAT|type="password"|cloudinary-config\.json|API_BASE/i);
-  for (const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(code);
+
+function summary(machine, escape) {
+  return '<dl class="inventory-specs">' + ['CPU','GPU','RAM','Storage']
+    .filter(k => machine.specs?.[k])
+    .map(k => '<div><dt>' + k + '</dt><dd>' + escape(machine.specs[k]) + '</dd></div>')
+    .join('') + '</dl>';
 }
-assert.equal((admin.match(/fetch\(/g) || []).length, 1);
-assert.ok(admin.includes('localStorage.setItem') && admin.includes('refreshData();'));
-assert.ok(home.includes('localStorage.getItem'));
-write('index.html', home);
-write('test-cms.html', admin);
+
+const url='https://guscottengineering.com/';
+const portfolioTag=portfolio.gallery.tag;
+const aboutTag=about['about-workdesk'].tag;
+const copy={"8": {"cpu": "Intel Core i5-6500 (3.20 GHz)", "gpu": "NVIDIA GeForce GTX 1050 Ti", "description": "For assignments, browsing and lighter games. Windows 11 compatibility and licensing need verification before purchase."}, "6": {"cpu": "AMD Ryzen 5 5500 (6 Cores / 12 Threads, up to 4.2 GHz Boost)", "gpu": "NVIDIA GeForce RTX 4060", "description": "For 1080p gaming and streaming."}, "7": {"cpu": "AMD Ryzen 7 5800XT (8 Cores / 16 Threads, up to 4.8 GHz Boost)", "gpu": "NVIDIA GeForce RTX 4060", "description": "For gaming, editing and multitasking."}};
+const pinned={"PC1": ["IMG_6187_5356d4", "IMG_6180_5356d4", "IMG_6181_5356d4", "IMG_6183_5356d4", "IMG_6184_5356d4", "IMG_6185_5356d4", "IMG_6186_5356d4", "IMG_6188_5356d4", "IMG_6189_5356d4", "IMG_6190_5356d4", "IMG_6187", "IMG_6190", "IMG_6189", "IMG_6188", "IMG_6186", "IMG_6185", "IMG_6184", "IMG_6183", "IMG_6182", "IMG_6181", "IMG_6180"], "PC2": ["img19_5356d4", "img23_5356d4", "img5_5356d4", "img11_5356d4", "img15_5356d4", "img23", "img19", "img15", "img11", "img5"], "PC3": ["IMG_2944_5356d4", "IMG_2958_5356d4", "IMG_3016_5356d4", "IMG_2986_5356d4", "IMG_2944", "IMG_2945", "IMG_2978", "IMG_3016", "IMG_3024"], "PC6": ["IMG_4987", "IMG_4984", "IMG_4991", "IMG_4964", "IMG_4980", "IMG_4985"], "PC7": ["high_res_pc_build_9", "high_res_pc_build_10", "high_res_pc_build_7", "high_res_pc_build_6", "high_res_pc_build_5", "high_res_pc_build_1"], "PC8": ["IMG_4276", "IMG_4285", "IMG_4282", "IMG_4288", "IMG_4274"], "portfolio": ["IMG_4594", "IMG_4620", "IMG_4621", "IMG_4201"], "PC5": ["IMG_4987", "IMG_4984", "IMG_4991", "IMG_4964", "IMG_4980", "IMG_4985"], "about": ["IMG_4241_5356d4", "IMG_4241"]};
+async function list(tag){
+  if(!tag || tag==='PC4' && process.env.OFFLINE) return [];
+  const preferred=pinned[tag]||[];
+  let ids=preferred;
+  if(!process.env.OFFLINE){
+    try{
+      const result=await fetch('https://res.cloudinary.com/'+cloudName+'/image/list/'+encodeURIComponent(tag)+'.json',{signal:AbortSignal.timeout(9000)});
+      if(result.status===404) return [];
+      if(!result.ok) throw Error('HTTP '+result.status);
+      ids=(await result.json()).resources.map(x=>x.public_id);
+    }catch(e){console.warn('Gallery unavailable',tag,e.message)}
+  }
+  const ordered=[...preferred.filter(n=>ids.includes(n)),...ids];
+  const seen=new Set();
+  return ordered.filter(n=>{
+    if(!/^[\w/-]+$/.test(n))return false;
+    const normal=n.replace(/_5356d4$/,'');
+    if(seen.has(normal))return false;
+    seen.add(normal);return true
+  })
+}
+async function build(){
+  const tags=new Set([portfolioTag,aboutTag,...Object.values(machines).map(m=>m.tag)]);
+  const photos=Object.fromEntries(await Promise.all([...tags].map(async tag=>[tag,await list(tag)])));
+  const data={photos,cloudName,machines,copy,portfolioTag,storageKey:production?null:key};
+  const asset=(id,w)=>'https://res.cloudinary.com/'+cloudName+'/image/upload/f_auto,q_auto,c_limit,w_'+w+'/'+id+'.jpg';
+  const lead=photos[machines.m6?.tag]?.[0]||photos[portfolioTag][0]||Object.values(photos).flat()[0];
+  const seo=production?'<link rel="canonical" href="'+url+'"><script type="application/ld+json">'+
+    JSON.stringify({'@context':'https://schema.org','@type':'Organization',name:'Guscott Engineering',url})+'</script>':
+    '<meta name="robots" content="noindex,nofollow"><link rel="alternate" type="application/json" href="staging-inventory.json">';
+  const banner=production?'':'<aside class="stageFlag">Staging · Test copy · <a href="test-cms.html">Test CMS</a> · Inquiries are preview only</aside>';
+  const home=read('.github/v8.html')
+    .replace('<!-- SEARCH -->',()=>seo)
+    .replace('<!-- HERO -->',()=>lead?asset(lead,1440):'favicon.svg')
+    .replace('<!-- PORTRAIT -->',()=>asset(photos[aboutTag][0]||'IMG_4241_5356d4',880))
+    .replace('<!-- STAGING -->',()=>banner)
+    .replace('<!-- STOCK -->',()=>initial(false))
+    .replace('<!-- PAST -->',()=>initial(true))
+    .replace('<!-- DATA -->',()=>JSON.stringify(data).replaceAll('<','\\u003c'));
+  assert.doesNotMatch(home,/<!-- (DATA|SEARCH|STOCK|PAST|STAGING|PORTRAIT|HERO) -->/);
+  for(const [,code] of home.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(code);
+  for(const id of Object.keys(machines))assert.ok(home.includes('data-listing="'+id+'"'));
+  for(const id of ['available','portfolio','contact','custom','pcs','work','buying','faq','about','top'])
+    assert.equal(home.split('id="'+id+'"').length,2,id);
+  if(production){
+    assert.doesNotMatch(home,/noindex|test-cms\.html|staging-inventory.json/);
+    write('robots.txt','User-agent: *\nAllow: /\nSitemap: '+url+'sitemap.xml\n');
+    write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+url+'</loc></url></urlset>');
+    write('.htaccess',String.raw`RewriteEngine On
+RewriteCond %{HTTP_HOST} ^(www\.)?guscottengineering\.com$ [NC]
+RewriteCond %{THE_REQUEST} \s/+index\.html[?\s] [NC]
+RewriteRule ^index\.html$ https://guscottengineering.com/ [R=301,L]
+RewriteCond %{HTTP_HOST} ^(www\.)?guscottengineering\.com$ [NC]
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteRule ^ https://guscottengineering.com%{REQUEST_URI} [R=301,L]
+`);
+    fs.copyFileSync('favicon.svg',out+'favicon.svg');
+  }else{
+    assert.ok(home.includes('noindex') && !home.includes('rel="canonical"'));
+    assert.doesNotMatch(admin,/api\.github|gh_pat|Authorization:|getPAT|type="password"|cloudinary-config\.json|API_BASE/i);
+    assert.equal((admin.match(/fetch\(/g)||[]).length,1);
+    assert.ok(admin.includes(key) && admin.includes('localStorage.setItem'));
+    write('staging-inventory.json',inventory);
+    write('test-cms.html',admin);
+  }
+  write('index.html',home)
+}
+build().catch(e=>{console.error(e);process.exitCode=1});
+
