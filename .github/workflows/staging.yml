@@ -120,7 +120,7 @@ jobs:
           STAGE_PASS: ${{ secrets.GE_STAGE_PASSWORD }}
         run: |
           python3 - <<'PY'
-          import ftplib, io, os, re, socket, ssl, time, urllib.request
+          import ftplib, io, os, re, ssl, time, urllib.request
           from pathlib import Path
 
           site = 'relaxed-red-cod-90.hostingersite.com'
@@ -158,23 +158,11 @@ jobs:
           check_site()
           # Only attempt TLS against the staging server, never fall back to cleartext.
           ip = os.environ['STAGE_HOST']
-          for host in (site, 'ftp.' + site, 'srv957.hstgr.io'):
-              try:
-                  ftp = ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=25)
-                  ftp.connect(ip,21)
-                  ftp.host = host
-                  ftp.auth()
-                  print('Verified FTPS certificate for', host)
-                  break
-              except (OSError,ftplib.Error) as err:
-                  print(host, str(err))
-          else:
-              import subprocess
-              # Inspect the provider certificate only, without logging in.
-              cert = subprocess.run(['openssl','s_client','-starttls','ftp','-connect',ip+':21',
-                                     '-servername',site,'-verify_return_error'],input=b'',capture_output=True,timeout=15)
-              subprocess.run(['openssl','x509','-noout','-subject','-ext','subjectAltName'],input=cert.stdout)
-              raise RuntimeError('No verified FTPS endpoint. No credentials sent.')
+          ftp = ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=25)
+          ftp.connect(ip,21)
+          ftp.host = 'srv957.hstgr.io'
+          ftp.auth()
+          print('Verified Hostinger FTPS certificate')
 
           def read(name):
               data = io.BytesIO()
