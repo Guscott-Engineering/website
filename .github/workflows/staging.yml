@@ -115,6 +115,7 @@ jobs:
       - name: Publish checked preview to Hostinger staging
         if: github.ref == 'refs/heads/develop' && github.repository == 'Guscott-Engineering/website'
         env:
+          STAGE_HOST: ${{ secrets.GE_STAGE_HOST }}
           STAGE_USER: ${{ secrets.GE_STAGE_USER }}
           STAGE_PASS: ${{ secrets.GE_STAGE_PASSWORD }}
         run: |
@@ -156,11 +157,9 @@ jobs:
 
           check_site()
           # Only attempt TLS against the staging server, never fall back to cleartext.
-          ip = socket.gethostbyname(site)
+          ip = os.environ['STAGE_HOST']
           for host in (site, 'ftp.' + site, 'srv957.hstgr.io'):
               try:
-                  if socket.gethostbyname(host) != ip:
-                      continue
                   ftp = ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=25)
                   ftp.connect(ip,21)
                   ftp.host = host
@@ -170,6 +169,11 @@ jobs:
               except (OSError,ftplib.Error) as err:
                   print(host, str(err))
           else:
+              import subprocess
+              # Inspect the provider certificate only, without logging in.
+              cert = subprocess.run(['openssl','s_client','-starttls','ftp','-connect',ip+':21',
+                                     '-servername',site,'-verify_return_error'],input=b'',capture_output=True,timeout=15)
+              subprocess.run(['openssl','x509','-noout','-subject','-ext','subjectAltName'],input=cert.stdout)
               raise RuntimeError('No verified FTPS endpoint. No credentials sent.')
 
           def read(name):
