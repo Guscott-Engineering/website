@@ -110,7 +110,7 @@ const pics={}, sets={}, pending='data:image/svg+xml,'+encodeURIComponent('<svg x
 const imageURL=(name,w)=>'https://res.cloudinary.com/'+cloudName+'/image/upload/f_auto,q_auto,c_limit,w_'+w+'/'+name.split('/').map(encodeURIComponent).join('/')+'.jpg';
 function collection(id,tag,isSold=false){
  let list=Object.hasOwn(photos,tag)?photos[tag]:[];
- if(isSold&&available.some(([,m])=>m.tag===tag||photos[m.tag]?.some(n=>list.includes(n))))list=[];
+ if(isSold&&listings.some(([key,m])=>key!==past[Number(id.slice(1))][0]&&(!m.sold||key==='m6')&&(m.tag===tag||photos[m.tag]?.some(n=>list.includes(n)))))list=[];
  sets[id]=list.map(n=>{pics[n]=imageURL(n,1440);return n});
  if(!list.length&&id!=='p'){pics.pending=pending;sets[id]=['pending']}
 }
@@ -132,7 +132,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)'), hero=$('.hero'),fea
 let running=!reduce.matches,slide=0,timer,visible=true;
 const showcase=[['6',0],['s0',0],['p',0],['7',3],['s2',0]].flatMap(([id,i])=>{
  const n=sets[id]?.[i]||sets[id]?.[0];if(!n||n==='pending')return [];
- return [[n,plain(pcs.find(p=>p[0]===id)?.[1]||sold[Number(id.slice(1))]?.title||'From my workbench')]]
+ return [[n,id==='p'?'From my workbench':plain(pcs.find(p=>p[0]===id)?.[1]||sold[Number(id.slice(1))]?.title||'From my workbench')]]
 });
 if(!showcase.length)showcase.push([Object.keys(pics).find(k=>k!=='pending')||'pending','From my workbench']);
 pics.pending=pending;
