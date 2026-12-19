@@ -38,6 +38,36 @@ jobs:
       - name: Isolate preview inventory and browser-only CMS changes
         run: |
           node .github/staging-inventory.cjs
+          php -l .github/inquiry.php
+          cp .github/inquiry.php preview/
+          php -S 127.0.0.1:8585 -t preview >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          python3 - <<'PY'
+          import time, http.client, json
+          host='relaxed-red-cod-90.hostingersite.com'
+          def check(kind, extra, expected=503):
+              body=json.dumps(dict(type=kind,fields=dict(Name='Sample',Email='sample@example.com',Inquiry=kind,Message='Sample',**extra)))
+              client=http.client.HTTPConnection('127.0.0.1',8585,timeout=3)
+              client.request('POST','/inquiry.php',body,{'Host':host,'Origin':'https://'+host,'Content-Type':'application/json'})
+              res=client.getresponse()
+              assert res.status==expected,(kind,res.status)
+              assert json.load(res)['state']==('disabled' if expected==503 else 'invalid')
+          for attempt in range(10):
+              try:
+                  check('general',{})
+                  break
+              except ConnectionRefusedError:
+                  time.sleep(.25)
+          else:
+              raise RuntimeError('PHP unavailable')
+          check('support',{},422)
+          check('support',dict(System='Example'))
+          check('product',dict(Question='Pickup'))
+          check('matched',{'Recommendation':'Example','Primary use':'Work','Typical tasks':'Docs','Priority':'Budget','Budget':'400','Style':'Black'})
+          check('custom',{'Budget (USD)':'800','Use':'Gaming','Processor':'AMD Ryzen'})
+          check('general',dict(to='other@example.com'),422)
+          PY
           test ! -e preview/admin.html
           test ! -e preview/cloudinary-config.json
       - uses: actions/upload-artifact@v6
@@ -62,7 +92,7 @@ jobs:
           root = Path('preview')
           sha = os.environ['GITHUB_SHA']
           assert re.fullmatch('[a-f0-9]{40}', sha)
-          allowed = {'app.js','index.html','test-cms.html','staging-inventory.json','robots.txt',
+          allowed = {'inquiry.php','app.js','index.html','test-cms.html','staging-inventory.json','robots.txt',
                      'favicon.ico','favicon.svg','apple-touch-icon.png'}
           files = {}
           for p in root.rglob('*'):
@@ -120,6 +150,7 @@ jobs:
                   tmp = name + '.partial'
                   ftp.storbinary('STOR ' + tmp, io.BytesIO(files[name]))
                   ftp.rename(tmp,name)
+              assert read('inquiry.php') == files['inquiry.php']
               assert read('index.html') == files['index.html']
               assert read('test-cms.html') == files['test-cms.html']
               assert read('staging-inventory.json') == files['staging-inventory.json']
