@@ -30,11 +30,81 @@ jobs:
           if grep -q '<!-- include:' index.html; then exit 1; fi
           mkdir preview
           cp -R index.html styles assets images app.js preview/
-          cp favicon.* apple-touch-icon.png cloudinary-config.json preview/
+          cp favicon.* apple-touch-icon.png preview/
           echo 'User-agent: *' > preview/robots.txt
           echo 'Disallow: /' >> preview/robots.txt
           sed -i 's|</head>|<meta name="robots" content="noindex,nofollow"></head>|' preview/index.html
           grep -q noindex preview/index.html
+      - name: Isolate preview inventory and browser-only CMS changes
+        run: |
+          node <<'NODE'
+          // Build only inside preview/. Never ship the live admin or inventory.
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const read = file => fs.readFileSync(file, 'utf8');
+          const write = (file, data) => fs.writeFileSync('preview/' + file, data);
+          const key = 'ge.preview.v1';
+          const { cloudName, images: { hero, about, portfolio } } = JSON.parse(read('cloudinary-config.json'));
+          const machines = {
+            m1: { title: 'Sample gaming PC', tag: 'PC6', price: '$805', specs: { CPU: 'Ryzen 5', RAM: '16 GB' } },
+            m2: { title: 'Sample compact PC', tag: 'PC7', price: '$1205', specs: { CPU: 'Ryzen 7', RAM: '32 GB' } },
+            m3: { title: 'Sample sold PC', tag: 'PC1', price: '$505', specs: {}, sold: true },
+            m4: { title: 'Sample draft PC', tag: 'PC8', price: '$405', specs: {}, draft: true }
+          };
+          write('staging-inventory.json', JSON.stringify({cloudName, images: {hero, about, portfolio, machines}}));
+          
+          // Keep existing CMS controls. Replace login and GitHub persistence in the preview only.
+          const admin = read('admin.html')
+            .replace(/<!-- Login Screen -->[\s\S]*?<!-- Admin Screen -->/, '')
+            .replace(/const REPO =[\s\S]*?let config = null;/, "let config = null;")
+            .replace(/function getPAT\(\).*\n/, '')
+            .replace(/async function fetchConfig[\s\S]*?(?=document.getElementById\('available-list'\).addEventListener)/, `
+          async function fetchConfig() {
+            const saved = localStorage.getItem('${key}');
+            if (saved) { config = JSON.parse(saved); return; }
+            const response = await fetch('staging-inventory.json', {cache:'no-store'});
+            if (!response.ok) throw Error('Sample inventory unavailable');
+            config = await response.json();
+          }
+          async function saveConfig() {
+            localStorage.setItem('${key}', JSON.stringify(config));
+          }
+          function resetPreview() {
+            localStorage.removeItem('${key}');
+            location.reload();
+          }
+          `)
+            .replace('busy = on;', 'busy = on; if (!busy && config) render();')
+            .replaceAll('fetchConfig(getPAT())', 'fetchConfig()')
+            .replace(/\/\* ── Auto-login[\s\S]*?<\/script>/, `
+          document.getElementById('admin-screen').style.display = 'block';
+          refreshData();
+          </script>`)
+            .replace(/<a class="repo-link".*?<\/a>/, '<a class="repo-link" href="./">View preview</a>')
+            .replace('handleLogout()">Logout', 'resetPreview()">Reset samples')
+            .replace('⚡ Guscott Admin', 'Test CMS · This browser only')
+            .replace('make them live on the site', 'show them in your preview')
+            .replace('This will commit to the repo.', 'Only your browser copy will change.')
+            .replace('<head>', `<head><meta name="robots" content="noindex,nofollow">
+          <meta http-equiv="Content-Security-Policy" content="connect-src 'self'; form-action 'none'">`);
+          const home = read('preview/index.html')
+            .replaceAll('cloudinary-config.json', 'staging-inventory.json')
+            .replace('const nextConfig = await response.json();',
+              `const nextConfig = JSON.parse(localStorage.getItem('${key}')) ?? await response.json();`)
+            .replace('<body>', '<body><aside style="position:fixed;bottom:0;left:0;z-index:99999;background:#112;color:white;padding:6px">Staging · Sample inventory · <a style="color:white" href="test-cms.html">Test CMS</a></aside>');
+          for (const html of [admin,home]) {
+            assert.ok(html.includes(key) && html.includes('staging-inventory.json') && html.includes('noindex'));
+            assert.doesNotMatch(html, /api\.github|gh_pat|Authorization:|getPAT|type="password"|cloudinary-config\.json|API_BASE/i);
+            for (const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) new Function(code);
+          }
+          assert.equal((admin.match(/fetch\(/g) || []).length, 1);
+          assert.ok(admin.includes('localStorage.setItem') && admin.includes('refreshData();'));
+          assert.ok(home.includes('localStorage.getItem'));
+          write('index.html', home);
+          write('test-cms.html', admin);
+          NODE
+          test ! -e preview/admin.html
+          test ! -e preview/cloudinary-config.json
       - uses: actions/upload-artifact@v6
         with:
           name: staging-preview
