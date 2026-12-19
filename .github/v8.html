@@ -77,12 +77,12 @@ html{scroll-padding-top:100px}.legacy{display:block;height:0}.quick b{overflow-w
 </div></div></section></main>
 <footer id="contact" class="dark"><div class="row wrap"><div><h2>Still deciding?</h2><p>Try the questionnaire or ask me a question directly.</p></div><div class="actions"><button class="btn" data-guide>Help Me Choose <b>→</b></button><button class="btn line" data-ask="custom">Plan a custom PC</button><button data-ask="general">Ask me</button></div><a href="#top">Back to top ↑</a></div></footer>
 <dialog id="shop" aria-labelledby="heading"><div class="bar"><button id="return" hidden>← Back</button><h2 id="heading" tabindex="-1">Ask me</h2><button aria-label="Close" id="close">×</button></div>
-<div id="panel" hidden></div><form><div id="formContact"><div id="matchNote" class="matchNote" hidden></div><label>What can I help with?<select id="topic" name="Inquiry"><option value="general">General question</option><option value="matched" hidden>Discuss my PC match</option><option value="custom">Custom PC request</option><option value="support">Support for my PC</option></select></label>
+<div id="panel" hidden></div><form method="post"><input name="website" id="faxCheck" tabindex="-1" autocomplete="off" hidden><div id="formContact"><div id="matchNote" class="matchNote" hidden></div><label>What can I help with?<select id="topic" name="Inquiry"><option value="general">General question</option><option value="matched" hidden>Discuss my PC match</option><option value="custom">Custom PC request</option><option value="support">Support for my PC</option></select></label>
 <div class="pair"><label>Your name<input name="Name" autocomplete="name" required pattern=".*\S.*" maxlength="80"></label><label>Email address<input type="email" name="Email" autocomplete="email" required maxlength="150"></label></div>
 <div id="specific"></div>
 <label><span id="prompt">Your message</span><textarea name="Message" rows="3" required maxlength="1500"></textarea></label>
-</div><div id="parts" hidden></div><div class="submitbox"><small>Demo only · You’ll see a preview of the inquiry. Nothing will be sent.</small><button class="btn" type="submit"><span id="submitText">Preview inquiry</span> <b><svg width="16" height="16" style="vertical-align:middle" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13"/></svg></b></button></div></form>
-<div id="preview" hidden><p>Here’s what I’d receive. No message was sent.</p><div id="receipt"></div><div class="row"><button class="link" id="edit">Edit inquiry</button><button id="done" class="btn" style="width:auto">Done</button></div></div>
+</div><div id="parts" hidden></div><div class="submitbox"><small>Review your information before sending.</small><button class="btn" type="submit"><span id="submitText">Preview inquiry</span> <b><svg width="16" height="16" style="vertical-align:middle" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 14L14 2M3 2H14V13"/></svg></b></button></div></form>
+<div id="preview" hidden><p role="status" tabindex="-1" id="sendStatus"></p><div id="receipt" style="overflow-wrap:anywhere"></div><button class="btn" id="sendInquiry">Send inquiry</button><div class="row" style="margin-top:16px"><button class="link" id="edit">Edit inquiry</button><button id="done" class="link" style="width:auto">Done</button></div></div>
 </dialog>
 <dialog id="viewer" aria-labelledby="gallerytitle"><div class="row"><p id="gallerytitle"></p><button class="round" id="exit" aria-label="Close photos">×</button></div><div class="stage"><img id="large" alt=""></div><div class="row"><button class="round" id="olderpic" aria-label="Previous photo">←</button><span id="position" aria-live="polite"></span><button class="round" id="newerpic" aria-label="Next photo">→</button></div><div class="thumbs"></div></dialog><script type="application/json" id="inventory"><!-- DATA --></script><script>
 const $=q=>document.querySelector(q),form=$('form'),modal=$('dialog'),topic=$('#topic');
@@ -417,14 +417,14 @@ function planMode(){
  $('#parts').hidden=!custom;
  $('#parts').onchange();
  modal.classList.toggle('planning',custom);
- $('#heading').textContent=custom?'Plan a custom PC':'Ask me';
- $('#submitText').textContent=custom?'Preview build request':'Preview inquiry';
+ $('#heading').textContent=custom?'Plan a custom PC':topic.value==='support'?'Get support':'Ask me';
+ $('#submitText').textContent=custom?'Review build request':topic.value==='support'?'Review support request':'Review inquiry';
  if(custom){$('#prompt').textContent='Games, apps or specific parts';$('textarea').placeholder='For example, Fortnite at 1440p, a white case and quiet fans.'}
 }
 
 function adapt(){
  let t=topic.value,product=pcs.some(p=>p[0]===t),plan=['help','custom'].includes(t);
- $('#specific').innerHTML=plan?'<div class="pair"><label>Budget (USD)<input name="Budget (USD)" type="number" min="1" placeholder="e.g. 850" required></label><label>Primary use<select name="Use" required><option value="">Select one</option><option>Gaming</option><option>School</option><option>Work</option><option>Mixed use</option><option>Other</option></select></label></div><label>Target resolution (optional)<select name="Resolution"><option>Not sure yet</option><option>1080p</option><option>1440p</option><option>4K</option></select></label>':product?'<label>What would you like to check?<select name="Question"><option>Availability and Atlanta pickup</option><option>Game or software performance</option><option>Condition and included items</option><option>Other</option></select></label>':t==='support'?'<label>Which PC do you have?<input name="System" required maxlength="100"></label>':'';
+ $('#specific').innerHTML=plan?'<div class="pair"><label>Budget (USD)<input name="Budget (USD)" type="number" min="1" max="999999999" placeholder="e.g. 850" required></label><label>Primary use<select name="Use" required><option value="">Select one</option><option>Gaming</option><option>School</option><option>Work</option><option>Mixed use</option><option>Other</option></select></label></div><label>Target resolution (optional)<select name="Resolution"><option>Not sure yet</option><option>1080p</option><option>1440p</option><option>4K</option></select></label>':product?'<label>What would you like to check?<select name="Question"><option>Availability and Atlanta pickup</option><option>Game or software performance</option><option>Condition and included items</option><option>Other</option></select></label>':t==='support'?'<label>Which PC do you have?<input name="System" required maxlength="100"></label>':'';
  $('#prompt').textContent=plan?'Which games or apps do you use?':product?'Additional details (optional)':t==='support'?'What’s happening with your PC?':'Your message';
  const box=$('textarea');box.required=!product;box.placeholder=plan?'Include any preferred parts or timing.':product?'Add a question or your preferred pickup day.':'';box.setCustomValidity('');
  planMode();
@@ -443,12 +443,58 @@ document.querySelectorAll('[data-ask]').forEach(b=>b.onclick=()=>{menu(false);st
 $('#close').onclick=$('#done').onclick=()=>modal.close();
 $('#edit').onclick=()=>{showForm();(topic.value==='matched'?$('[name=Name]'):topic).focus()};
 $('textarea').oninput=e=>e.target.setCustomValidity('');
-form.onsubmit=e=>{
- e.preventDefault();let box=$('textarea');if(box.required&&!box.value.trim()){box.setCustomValidity('Please add a message.');box.reportValidity();return}
- let data=new FormData(form);if(topic.value==='matched'){data.set('Recommendation',match.name);profile().forEach(([k,v])=>data.set(k,v))}if(topic.value==='custom')for(const field of $('#parts').querySelectorAll('select:enabled')){if(!field.value)data.set(field.name,'Let me recommend a part')}data.set('Inquiry',topic.selectedOptions[0].text);
- $('#receipt').textContent=Array.from(data).filter(([k,v])=>v.trim()).map(([k,v])=>k+': '+v.trim()).join('\n\n')+'\n\n';
- modal.classList.remove('planning');form.hidden=true;$('#heading').textContent=topic.value==='custom'?'Build request preview':'Inquiry preview';$('#preview').hidden=false;$('#edit').focus();modal.scrollTop=0;
+const stagingForm=location.hostname==='relaxed-red-cod-90.hostingersite.com';
+if(stagingForm){const flag=$('.stageFlag');if(flag?.lastChild?.nodeType===3)flag.lastChild.textContent=' · Test inquiries only';$('.submitbox small').textContent='Staging only. Use sample details to test this form.'}
+const sendBtn=$('#sendInquiry'),statusBox=$('#sendStatus');
+const pendingLabel=stagingForm?'Send test inquiry':'Send inquiry';
+let sending=false;
+function setReview(){
+ sendBtn.hidden=false; sendBtn.disabled=false; sendBtn.textContent=pendingLabel;
+ $('#edit').hidden=false;$('#done').textContent='Cancel';
+ statusBox.textContent=stagingForm?'Test inbox only. Use sample details. No message sent yet.':'Review your details before sending.';
 }
+form.onsubmit=e=>{
+ e.preventDefault();
+ if(sending)return;
+ for(const field of form.querySelectorAll('input[required],textarea[required]')){
+   if(!field.value.trim()){field.setCustomValidity('Please enter a value.');field.oninput=()=>field.setCustomValidity('');field.reportValidity();return}
+ }
+ const data=new FormData(form),t=topic.value;
+ const type=pcs.some(pc=>pc[0]===t)?'product':t;
+ if(t==='matched'){data.set('Recommendation',match.name);profile().forEach(([k,v])=>data.set(k,v))}
+ if(t==='custom')for(const field of $('#parts').querySelectorAll('select:enabled')){
+   if(!field.value)data.set(field.name,field.name==='Memory capacity'?'Recommend a size':'Let me recommend a part')
+ }
+ data.set('Inquiry',topic.selectedOptions[0].text);
+ const fields=Object.fromEntries(Array.from(data).map(([k,v])=>[k,v.trim()]).filter(([,v])=>v));
+ $('#receipt').textContent=Object.entries(fields).map(([k,v])=>k+': '+v).join('\n\n')+'\n\n';
+ modal.classList.remove('planning');form.hidden=true;
+ $('#heading').textContent=t==='custom'?'Review build request':t==='support'?'Review support request':'Review inquiry';
+ $('#preview').hidden=false;setReview();$('#edit').focus();modal.scrollTop=0;
+ sendBtn.onclick=async()=>{
+   if(sending||sendBtn.disabled)return;
+   sending=true;sendBtn.disabled=true;statusBox.textContent='Checking your request…';
+   const nav=[$('#edit'),$('#done'),$('#close'),backBtn];
+   nav.forEach(b=>b.disabled=true);
+   try{
+     const response=await fetch('inquiry.php',{method:'POST',headers:{'Content-Type':'application/json'},redirect:'error',
+       body:JSON.stringify({type,fields,website:$('#faxCheck').value,action:'send'}),signal:AbortSignal.timeout(22000)});
+     const result=await response.json();
+     if(!response.ok||result.state!==(stagingForm?'test-accepted':'accepted')){
+       statusBox.textContent=({disabled:'Email delivery is not configured yet. Nothing was sent.',invalid:'Check the information and try again.',limited:'Too many requests. Please try again later.'})[result.state]||'Sending could not be confirmed. Please check before retrying.';
+       return
+     }
+     sendBtn.hidden=true;$('#edit').hidden=true;$('#done').textContent='Done';
+     $('#heading').textContent=stagingForm?'Test accepted':'Thank you';
+     statusBox.textContent=stagingForm?'The test was accepted for delivery. Check the test inbox.':'Your request was accepted for delivery.';
+     if(location.origin==='https://guscottengineering.com'&&result.state==='accepted'&&type!=='support'){
+       (window.dataLayer=window.dataLayer||[]).push({event:'generate_lead',inquiry_type:type})
+     }
+   }catch{statusBox.textContent='Sending could not be confirmed. Please check before retrying.'}
+   finally{sending=false;nav.forEach(b=>b.disabled=false);sendBtn.disabled=sendBtn.hidden;statusBox.focus();modal.scrollTop=0}
+ }
+};
+modal.addEventListener('cancel',e=>{if(sending)e.preventDefault()});
 </script></body></html>
 <!--
 Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
