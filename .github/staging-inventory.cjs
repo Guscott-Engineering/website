@@ -102,6 +102,11 @@ async function build(){
   const photos=Object.fromEntries(await Promise.all([...tags].map(async tag=>[tag,await list(tag)])));
   const data={photos,cloudName,machines,copy,portfolioTag,storageKey:production?null:key};
   const asset=(id,w)=>'https://res.cloudinary.com/'+cloudName+'/image/upload/f_auto,q_auto,c_limit,w_'+w+'/'+id+'.jpg';
+  const imageAttrs=(id,defaultWidth,widths,sizes)=>{
+    if(!id)return 'src="favicon.svg"';
+    const candidates=widths.map(w=>asset(id,w)+' '+w+'w').join(', ');
+    return 'sizes="'+sizes+'" srcset="'+candidates+'" src="'+asset(id,defaultWidth)+'"';
+  };
   const lead=photos[machines.m6?.tag]?.[0]||photos[portfolioTag][0]||Object.values(photos).flat()[0];
   const seo=production?'<link rel="canonical" href="'+url+'"><script type="application/ld+json">'+
     JSON.stringify({'@context':'https://schema.org','@type':'Organization',name:'Guscott Engineering',url})+'</script>':
@@ -109,8 +114,8 @@ async function build(){
   const banner=production?'':'<aside class="stageFlag">Staging · Test copy · <a href="test-cms.html">Test CMS</a> · Inquiries are preview only</aside>';
   const home=read('.github/v8.html')
     .replace('<!-- SEARCH -->',()=>seo)
-    .replace('<!-- HERO -->',()=>lead?asset(lead,1440):'favicon.svg')
-    .replace('<!-- PORTRAIT -->',()=>asset(photos[aboutTag][0]||'IMG_4241_5356d4',880))
+    .replace('src="<!-- HERO -->"',()=>imageAttrs(lead,1440,[480,800,1120,1440],'(max-width:800px) 100vw, 61vw'))
+    .replace('src="<!-- PORTRAIT -->"',()=>imageAttrs(photos[aboutTag][0]||'IMG_4241_5356d4',880,[400,640,880],'(max-width:800px) 94vw, (max-width:1440px) 43vw, 616px'))
     .replace('<!-- STAGING -->',()=>banner)
     .replace('<!-- STOCK -->',()=>initial(false))
     .replace('<!-- PAST -->',()=>initial(true))
