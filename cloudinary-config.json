@@ -12,7 +12,7 @@
       "about-workdesk": {
         "tag": "about",
         "fallback": "images/workdesk.jpeg",
-        "alt": "Ayden's workbench ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ¢ÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂÃÂ open case and tools on the desk"
+        "alt": "Ayden's workbench — open case and tools on the desk"
       }
     },
     "machines": {
@@ -68,18 +68,7 @@
         "tag": "PC4",
         "title": "Custom PC Workstation 04",
         "price": "$1200",
-        "description": "A Ryzen 7 gaming workstation with RX 6700 XT graphics, 32 GB of memory, and a 360 mm liquid cooler.",
-        "sold": true,
-        "specs": {
-          "CPU": "AMD Ryzen 7 5800X",
-          "GPU": "AMD RX 6700 XT",
-          "RAM": "32 GB DDR4 3600 MHz",
-          "Storage": "1 TB NVMe SSD + 2 TB HDD",
-          "Motherboard": "X570 ATX",
-          "Cooling": "360 mm AIO",
-          "Case": "Full-Tower ATX",
-          "OS": "Windows 11 Pro"
-        }
+        "specs": {}
       },
       "m5": {
         "tag": "PC5",
@@ -100,17 +89,10 @@
       },
       "m6": {
         "tag": "PC6",
-        "title": "White Mid-Range Gaming PC",
-        "price": "$800",
-        "description": "A sleek all-white gaming PC, fully assembled and stress-tested for high-FPS 1080p and 1440p gaming, streaming, content creation, and everyday productivity.",
-        "specs": {
-          "CPU": "AMD Ryzen 5 5500 (6 Cores / 12 Threads, up to 4.2 GHz Boost)",
-          "GPU": "NVIDIA GeForce RTX 4060",
-          "RAM": "16 GB DDR4 3600 MHz",
-          "Storage": "500 GB NVMe M.2 SSD",
-          "Motherboard": "MSI MAG B550 TOMAHAWK MAX WIFI",
-          "OS": "Windows 11"
-        }
+        "title": "Custom PC Workstation 06",
+        "price": "Contact for price",
+        "specs": {},
+        "draft": true
       },
       "m7": {
         "tag": "PC7",
@@ -140,8 +122,8 @@
         }
       },
       "m9": {
-        "tag": "PC6",
-        "title": "Custom PC Workstation 06",
+        "tag": "PC5",
+        "title": "Custom PC Workstation 05",
         "price": "700",
         "specs": {
           "GPU": "NVIDIA RTX 3060 OC (12 GB)",
@@ -154,6 +136,85 @@
         },
         "description": "sleek-compact build for Entry/Mid Level Gamers.",
         "sold": true
+      },
+      "m10": {
+        "tag": "PC9",
+        "title": "Custom PC Workstation 09",
+        "price": "Contact for price",
+        "specs": {}
+      },
+      "m11": {
+        "tag": "PC10",
+        "title": "Custom PC Workstation 10",
+        "price": "Contact for price",
+        "specs": {}
+      },
+      "m12": {
+        "tag": "PC11",
+        "title": "Custom PC Workstation 11",
+        "price": "Contact for price",
+        "specs": {}
+      },
+      "m13": {
+        "tag": "PC12",
+        "title": "Custom PC Workstation 12",
+        "price": "Contact for price",
+        "specs": {}
+      },
+      "m14": {
+        "tag": "PC13",
+        "title": "Custom PC Workstation 13",
+        "price": "Contact for price",
+        "specs": {}
+      },
+      "m15": {
+        "tag": "PC14",
+        "title": "Custom PC Workstation 14",
+        "price": "Contact for price",
+        "specs": {},
+        "draft": true
+      },
+      "m16": {
+        "tag": "PC15",
+        "title": "Custom PC Workstation 15",
+        "price": "Contact for price",
+        "specs": {},
+        "draft": true
+      },
+      "m17": {
+        "tag": "PC16",
+        "title": "Custom PC Workstation 16",
+        "price": "Contact for price",
+        "specs": {},
+        "draft": true
+      },
+      "m18": {
+        "tag": "PC17",
+        "title": "Custom PC Workstation 17",
+        "price": "Contact for price",
+        "specs": {},
+        "draft": true
+      },
+      "m19": {
+        "tag": "PC18",
+        "title": "Custom PC Workstation 18",
+        "price": "Contact for price",
+        "specs": {},
+        "draft": true
+      },
+      "m20": {
+        "tag": "PC19",
+        "title": "Custom PC Workstation 19",
+        "price": "Contact for price",
+        "specs": {},
+        "draft": true
+      },
+      "m21": {
+        "tag": "PC20",
+        "title": "Custom PC Workstation 20",
+        "price": "Contact for price",
+        "specs": {},
+        "draft": true
       }
     },
     "portfolio": {

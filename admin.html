@@ -322,7 +322,8 @@ async function fetchConfig(pat) {
   }
   const data = await resp.json();
   fileSha = data.sha;
-  const decoded = atob(data.content.replace(/\n/g, ''));
+  const bytes = Uint8Array.from(atob(data.content.replace(/\n/g, '')), char => char.charCodeAt(0));
+  const decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   config = JSON.parse(decoded);
   return config;
 }
