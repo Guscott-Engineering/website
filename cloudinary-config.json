@@ -69,7 +69,8 @@
         "title": "Custom PC Workstation 04",
         "price": "$1200",
         "specs": {},
-        "sold": true
+        "sold": true,
+        "draft": true
       },
       "m5": {
         "tag": "PC5",
