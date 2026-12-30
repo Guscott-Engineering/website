@@ -107,7 +107,8 @@
           "Storage": "500 GB NVMe SSD + 1 TB HDD",
           "Motherboard": "MSI MAG B550 TOMAHAWK MAX WIFI",
           "OS": "Windows 11"
-        }
+        },
+        "sold": true
       },
       "m8": {
         "tag": "PC8",
