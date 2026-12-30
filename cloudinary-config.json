@@ -68,7 +68,8 @@
         "tag": "PC4",
         "title": "Custom PC Workstation 04",
         "price": "$1200",
-        "specs": {}
+        "specs": {},
+        "sold": true
       },
       "m5": {
         "tag": "PC5",
@@ -106,7 +107,8 @@
           "Storage": "500 GB NVMe SSD + 1 TB HDD",
           "Motherboard": "MSI MAG B550 TOMAHAWK MAX WIFI",
           "OS": "Windows 11"
-        }
+        },
+        "sold": true
       },
       "m8": {
         "tag": "PC8",
@@ -152,7 +154,8 @@
           "Case": "STRUXVEX S6 Micro-ATX",
           "PSU": "650W Silver 80+",
           "OS": "Windows 11 Pro"
-        }
+        },
+        "sold": true
       },
       "m11": {
         "tag": "PC10",
@@ -167,7 +170,8 @@
           "Motherboard": "Gigabyte Z790 UD AC (Wi-Fi and Bluetooth)",
           "Case": "L280 ATX PC Case",
           "OS": "Windows 11 Pro (fully activated and updated)"
-        }
+        },
+        "sold": true
       },
       "m12": {
         "tag": "PC11",
@@ -184,7 +188,8 @@
           "Case": "Darkflash Compact ITX PC Case",
           "PSU": "ASRock SL1000GW 1000W Full Modular Power Supply",
           "OS": "Windows 11 Pro (fully activated and updated)"
-        }
+        },
+        "sold": true
       },
       "m13": {
         "tag": "PC12",
@@ -201,7 +206,8 @@
           "Case": "NZXT H710 ATX Mid-Tower",
           "PSU": "500W Power Supply",
           "OS": "Windows 11 Pro (fully activated and updated)"
-        }
+        },
+        "sold": true
       },
       "m14": {
         "tag": "PC13",
@@ -218,7 +224,8 @@
           "Case": "NZXT H710 ATX Mid-Tower",
           "PSU": "500W Power Supply",
           "OS": "Windows 11 Pro (fully activated and updated)"
-        }
+        },
+        "sold": true
       },
       "m15": {
         "tag": "PC14",
