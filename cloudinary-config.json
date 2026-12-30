@@ -77,8 +77,7 @@
           "Motherboard": "ASUS B760M-AYW WIFI (built-in Wi-Fi)",
           "OS": "Windows 11 Pro (activated)"
         },
-        "sold": true,
-        "draft": true
+        "sold": true
       },
       "m5": {
         "tag": "PC5",
