@@ -62,7 +62,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <a class="ge-navlink" href="#about" data-scroll="about">About</a>
         <a class="ge-navlink" href="#contact" data-scroll="contact">Contact</a>
       </nav>
-      <a class="ge-btn ge-btn--primary ge-btn--sm" href="mailto:Guscottengineering@gmail.com">Email Ayden</a>
+      <a class="ge-btn ge-btn--primary ge-btn--sm" href="mailto:Guscottengineering@gmail.com">Email us</a>
     </div>
   </header>
 
@@ -95,7 +95,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div style="max-width:1100px;margin:0 auto;padding:88px 24px;">
       <div style="font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--volt-600);margin-bottom:10px;">Available Now</div>
       <h2 style="font-family:var(--font-display);font-weight:700;font-size:clamp(28px,3.4vw,40px);color:var(--ink-900);margin:0 0 8px;letter-spacing:.005em;">Ready to ship</h2>
-      <p style="font-size:16px;line-height:1.6;color:var(--text-muted);max-width:54ch;margin:0 0 38px;">Each machine is fully assembled, bench-tested, and ready for local pickup in Atlanta. Message Ayden to claim one.</p>
+      <p style="font-size:16px;line-height:1.6;color:var(--text-muted);max-width:54ch;margin:0 0 38px;">Each machine is fully assembled, bench-tested, and ready for local pickup in Atlanta. Contact us to claim one.</p>
       <div id="machines-container" class="ge-avail-grid">
         <!-- Machine cards injected by cloudinary-config.json loader -->
       </div>
@@ -199,7 +199,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div style="position:relative;max-width:760px;margin:0 auto;padding:92px 24px;text-align:center;">
       <div style="font-family:var(--font-mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--volt-400);margin-bottom:16px;">Get in touch</div>
       <h2 style="font-family:var(--font-display);font-weight:700;font-size:clamp(30px,4vw,48px);color:#fff;margin:0 0 16px;letter-spacing:.005em;">Let's build something</h2>
-      <p style="font-size:17px;line-height:1.6;color:var(--ink-300);margin:0 0 40px;">Questions on a build, or want one of the machines above? Reach out — Ayden answers personally.</p>
+      <p style="font-size:17px;line-height:1.6;color:var(--ink-300);margin:0 0 40px;">Questions on a build, or want one of the machines above? Reach out — we'll respond personally.</p>
       <div class="ge-contact-grid" style="margin-bottom:40px;text-align:left;">
         <div style="box-shadow:var(--elev-dark-1);background:var(--ink-800);border-radius:8px;padding:16px 18px;border-top:1px solid rgba(255,255,255,.08);">
           <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-400);margin-bottom:7px;">Email</div>
@@ -214,7 +214,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <span style="font-family:var(--font-mono);font-size:13px;color:var(--ink-100);">Atlanta, GA</span>
         </div>
       </div>
-      <a class="ge-btn ge-btn--primary ge-btn--lg" href="mailto:Guscottengineering@gmail.com">Email Ayden</a>
+      <a class="ge-btn ge-btn--primary ge-btn--lg" href="mailto:Guscottengineering@gmail.com">Email us</a>
     </div>
   </section>
 
@@ -251,7 +251,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <div id="ge-modal-specs" class="ge-spec-list"></div>
     <div style="margin-top:28px;text-align:center;">
-      <a class="ge-btn ge-btn--primary" href="mailto:Guscottengineering@gmail.com" id="ge-modal-cta">Email Ayden about this build</a>
+      <a class="ge-btn ge-btn--primary" href="mailto:Guscottengineering@gmail.com" id="ge-modal-cta">Email us about this build</a>
     </div>
   </div>
 </div>
@@ -277,6 +277,7 @@ let _bootstrapDeferredRefreshMinInterval = 0;
 let _lastInventoryRefreshAt = 0;
 let _lastInventoryRefreshStartedAt = 0;
 let _activeSmoothScroll = 0;
+let _smoothScrollBehaviorBefore = null;
 let _headerToneQueued = false;
 let _skipNextHashChange = false;
 const _loadedImageUrls = new Set();
@@ -1019,8 +1020,19 @@ function getSectionScrollTargetY(target) {
   return Math.max(0, target.getBoundingClientRect().top + window.pageYOffset - headerOffset);
 }
 
+function cancelSmoothScroll() {
+  if (!_activeSmoothScroll) return;
+  cancelAnimationFrame(_activeSmoothScroll);
+  _activeSmoothScroll = 0;
+  if (_smoothScrollBehaviorBefore !== null) {
+    document.documentElement.style.scrollBehavior = _smoothScrollBehaviorBefore;
+    _smoothScrollBehaviorBefore = null;
+  }
+}
+
 function jumpToSection(target, onComplete) {
   if (!target) return;
+  cancelSmoothScroll();
   window.scrollTo(0, getSectionScrollTargetY(target));
   queueHeaderToneUpdate();
   focusScrollTarget(target);
@@ -1029,10 +1041,12 @@ function jumpToSection(target, onComplete) {
 
 function smoothScrollToSection(target, onComplete) {
   if (!target) return;
+  cancelSmoothScroll();
   const startY = window.pageYOffset;
   const targetY = getSectionScrollTargetY(target);
-  cancelAnimationFrame(_activeSmoothScroll);
-  _activeSmoothScroll = 0;
+  const root = document.documentElement;
+  _smoothScrollBehaviorBefore = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
 
   const distance = targetY - startY;
   const duration = Math.min(900, Math.max(500, Math.abs(distance) * 0.45));
@@ -1048,6 +1062,8 @@ function smoothScrollToSection(target, onComplete) {
       _activeSmoothScroll = requestAnimationFrame(step);
     } else {
       _activeSmoothScroll = 0;
+      root.style.scrollBehavior = _smoothScrollBehaviorBefore;
+      _smoothScrollBehaviorBefore = null;
       focusScrollTarget(target);
       if (typeof onComplete === 'function') onComplete();
     }

@@ -4,6 +4,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
+test('available and sold build galleries both use naturally sorted photos', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'template.html'), 'utf8');
+  assert.equal(
+    (html.match(/fetchMachineImages\(config\.cloudName, machine\.tag\)/g) || []).length,
+    2
+  );
+  assert.doesNotMatch(html, /fetchCloudinaryImages\(config\.cloudName, machine\.tag\)/);
+});
+
 test('build photos follow natural filename order regardless of upload order', async () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'template.html'), 'utf8');
   const start = html.indexOf('async function fetchCloudinaryImages(');

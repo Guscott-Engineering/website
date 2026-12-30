@@ -89,7 +89,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
     <div id="ge-modal-specs" class="ge-spec-list"></div>
     <div style="margin-top:28px;text-align:center;">
-      <a class="ge-btn ge-btn--primary" href="mailto:Guscottengineering@gmail.com" id="ge-modal-cta">Email Ayden about this build</a>
+      <a class="ge-btn ge-btn--primary" href="mailto:Guscottengineering@gmail.com" id="ge-modal-cta">Email us about this build</a>
     </div>
   </div>
 </div>
@@ -115,6 +115,7 @@ let _bootstrapDeferredRefreshMinInterval = 0;
 let _lastInventoryRefreshAt = 0;
 let _lastInventoryRefreshStartedAt = 0;
 let _activeSmoothScroll = 0;
+let _smoothScrollBehaviorBefore = null;
 let _headerToneQueued = false;
 let _skipNextHashChange = false;
 const _loadedImageUrls = new Set();
@@ -857,8 +858,19 @@ function getSectionScrollTargetY(target) {
   return Math.max(0, target.getBoundingClientRect().top + window.pageYOffset - headerOffset);
 }
 
+function cancelSmoothScroll() {
+  if (!_activeSmoothScroll) return;
+  cancelAnimationFrame(_activeSmoothScroll);
+  _activeSmoothScroll = 0;
+  if (_smoothScrollBehaviorBefore !== null) {
+    document.documentElement.style.scrollBehavior = _smoothScrollBehaviorBefore;
+    _smoothScrollBehaviorBefore = null;
+  }
+}
+
 function jumpToSection(target, onComplete) {
   if (!target) return;
+  cancelSmoothScroll();
   window.scrollTo(0, getSectionScrollTargetY(target));
   queueHeaderToneUpdate();
   focusScrollTarget(target);
@@ -867,10 +879,12 @@ function jumpToSection(target, onComplete) {
 
 function smoothScrollToSection(target, onComplete) {
   if (!target) return;
+  cancelSmoothScroll();
   const startY = window.pageYOffset;
   const targetY = getSectionScrollTargetY(target);
-  cancelAnimationFrame(_activeSmoothScroll);
-  _activeSmoothScroll = 0;
+  const root = document.documentElement;
+  _smoothScrollBehaviorBefore = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
 
   const distance = targetY - startY;
   const duration = Math.min(900, Math.max(500, Math.abs(distance) * 0.45));
@@ -886,6 +900,8 @@ function smoothScrollToSection(target, onComplete) {
       _activeSmoothScroll = requestAnimationFrame(step);
     } else {
       _activeSmoothScroll = 0;
+      root.style.scrollBehavior = _smoothScrollBehaviorBefore;
+      _smoothScrollBehaviorBefore = null;
       focusScrollTarget(target);
       if (typeof onComplete === 'function') onComplete();
     }

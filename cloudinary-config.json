@@ -67,8 +67,16 @@
       "m4": {
         "tag": "PC4",
         "title": "Custom PC Workstation 04",
-        "price": "$1200",
-        "specs": {},
+        "price": "$800",
+        "description": "Custom gaming PC for 1080p and 1440p gaming, streaming, and content creation. Assembled, stress-tested, and ready to plug and play with activated Windows 11 Pro. Clean cable management and airflow help keep the system cool and quiet. Public meetup.",
+        "specs": {
+          "CPU": "Intel Core i5-12400F (6 cores, up to 4.4 GHz)",
+          "GPU": "Intel Arc A770 (16 GB VRAM)",
+          "RAM": "32 GB DDR4 3600 MHz",
+          "Storage": "2 TB",
+          "Motherboard": "ASUS B760M-AYW WIFI (built-in Wi-Fi)",
+          "OS": "Windows 11 Pro (activated)"
+        },
         "sold": true,
         "draft": true
       },
