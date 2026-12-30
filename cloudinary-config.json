@@ -141,31 +141,84 @@
         "tag": "PC9",
         "title": "Custom PC Workstation 09",
         "price": "Contact for price",
-        "specs": {}
+        "description": "Ready-to-use desktop for high-FPS 1080p gaming, 1440p gaming, video editing, 3D rendering, and heavy multitasking. Freshly cleaned, tested, and running smoothly with a clean installation of Windows 11 Pro.",
+        "specs": {
+          "CPU": "AMD Ryzen 5 3600",
+          "GPU": "NVIDIA GeForce RTX 3060 (12 GB)",
+          "RAM": "16 GB DDR4 3200 MHz",
+          "Storage": "500 GB NVMe SSD",
+          "Motherboard": "ASUS PRIME B550",
+          "Cooling": "RGB Air Cooler",
+          "Case": "STRUXVEX S6 Micro-ATX",
+          "PSU": "650W Silver 80+",
+          "OS": "Windows 11 Pro"
+        }
       },
       "m11": {
         "tag": "PC10",
         "title": "Custom PC Workstation 10",
         "price": "Contact for price",
-        "specs": {}
+        "description": "Ready-to-use mid to high-end desktop for 1440p and 4K gaming, video editing, 3D rendering, streaming, and demanding multitasking. Built with fast DDR5 memory and NVMe storage, freshly cleaned, stress-tested, and running a clean installation of Windows 11 Pro.",
+        "specs": {
+          "CPU": "12th Gen Intel Core i9-12900K (16 cores / 24 threads, up to 5.2 GHz)",
+          "GPU": "AMD Radeon RX 7900 GRE (16 GB VRAM)",
+          "RAM": "32 GB DDR5 6400 MHz",
+          "Storage": "1 TB NVMe SSD",
+          "Motherboard": "Gigabyte Z790 UD AC (Wi-Fi and Bluetooth)",
+          "Case": "L280 ATX PC Case",
+          "OS": "Windows 11 Pro (fully activated and updated)"
+        }
       },
       "m12": {
         "tag": "PC11",
         "title": "Custom PC Workstation 11",
         "price": "Contact for price",
-        "specs": {}
+        "description": "Custom-built compact AM5 gaming PC, fully tested, cleaned, and ready to plug and play. Excellent for high-FPS 1080p and 1440p gaming, streaming, content creation, and heavy multitasking, with plenty of power headroom and an upgrade path on the AM5 platform.",
+        "specs": {
+          "CPU": "AMD Ryzen 7 8700F (8 cores / 16 threads, up to 5.0 GHz boost)",
+          "GPU": "GIGABYTE GeForce RTX 5060 GAMING OC V2 8G (GDDR7)",
+          "RAM": "16 GB (1x16 GB) G.SKILL Flare X5 DDR5 6000 MHz",
+          "Storage": "1 TB Western Digital WD Blue NVMe SSD",
+          "Motherboard": "HUANANZHI B650M-B PRO (AM5)",
+          "Cooling": "Standard AMD Air Cooler",
+          "Case": "Darkflash Compact ITX PC Case",
+          "PSU": "ASRock SL1000GW 1000W Full Modular Power Supply",
+          "OS": "Windows 11 Pro (fully activated and updated)"
+        }
       },
       "m13": {
         "tag": "PC12",
         "title": "Custom PC Workstation 12",
         "price": "Contact for price",
-        "specs": {}
+        "description": "Clean, minimalist non-RGB custom-built gaming PC, fully tested, cleaned, and ready to plug and play. Great for smooth 1080p gaming, school or work, streaming, and everyday multitasking. No trades. Zelle or cash accepted.",
+        "specs": {
+          "CPU": "AMD Ryzen 7 3700X (8 cores / 16 threads, up to 4.4 GHz boost)",
+          "GPU": "NVIDIA GeForce RTX 3050 6 GB",
+          "RAM": "16 GB (2x8 GB) PNY DDR4 3200 MHz",
+          "Storage": "500 GB SSD",
+          "Motherboard": "MSI MPG B550 Gaming Plus ATX (AM4)",
+          "Cooling": "NZXT T120 Air Cooler",
+          "Case": "NZXT H710 ATX Mid-Tower",
+          "PSU": "500W Power Supply",
+          "OS": "Windows 11 Pro (fully activated and updated)"
+        }
       },
       "m14": {
         "tag": "PC13",
         "title": "Custom PC Workstation 13",
         "price": "Contact for price",
-        "specs": {}
+        "description": "Custom-built gaming and everyday PC, fully tested, cleaned, and ready to plug and play. Great for 1080p esports gaming, school or work, streaming, and heavy multitasking, with plenty of cooling and an upgrade path for a stronger GPU.",
+        "specs": {
+          "CPU": "Intel Core i7-9700K (8 cores / 8 threads, up to 4.9 GHz boost)",
+          "GPU": "MSI GeForce GTX 1050 Ti GAMING X 4G",
+          "RAM": "16 GB TeamGroup T-Force Vulcan Z DDR4 3200 MHz (CL16)",
+          "Storage": "500 GB SSD",
+          "Motherboard": "MSI MPG Z390 GAMING PLUS ATX",
+          "Cooling": "Corsair H115i Pro 280mm Liquid Cooler (AIO)",
+          "Case": "NZXT H710 ATX Mid-Tower",
+          "PSU": "500W Power Supply",
+          "OS": "Windows 11 Pro (fully activated and updated)"
+        }
       },
       "m15": {
         "tag": "PC14",
