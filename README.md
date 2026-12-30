@@ -78,6 +78,29 @@ To fill one, drop a photo into `images/` and replace the matching
 
 ## Editing content
 
+The `admin.html` machine manager saves changes directly to
+`cloudinary-config.json` on the repository's default branch. Sign in with a
+GitHub personal access token belonging to an account with write access to
+`Guscott-Engineering/website`. A fine-grained token must include that repository
+and have **Contents: Read and write** permission; a classic token needs the
+**repo** scope. Complete any required organization approval or SSO
+authorization. Branch protection or repository rules may also prevent direct
+commits.
+
+The repository is public, so successfully loading listings does not prove that
+the token can save changes. If a save returns 404, check the token's repository
+selection, permissions, expiration, and organization authorization, then log out
+and sign in with the corrected token. Never share the token.
+
+Use **Unpublish → Drafts** on an available or sold build to hide it from the
+site without deleting it. Publishing the draft restores it to its previous
+Available or Portfolio section. Drafts remain in the public configuration file
+and are not private.
+
+Build photos are displayed in natural filename order (for example, `photo1`,
+`photo2`, `photo10`), regardless of upload order. Name photos consistently in
+Cloudinary to control their order.
+
 Prices, specs, copy, and the contact email (`Guscottengineering@gmail.com`) live
 directly in `index.html`. The two product galleries read their images from the
 thumbnail `<img>` tags, so adding/removing a machine photo is just editing that

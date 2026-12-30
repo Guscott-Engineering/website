@@ -364,6 +364,18 @@ async function fetchCloudinaryImages(cloudName, tag) {
   }
 }
 
+async function fetchMachineImages(cloudName, tag) {
+  const images = await fetchCloudinaryImages(cloudName, tag);
+  const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+  return images.sort((a, b) => {
+    const nameA = a.public_id.split('/').pop();
+    const nameB = b.public_id.split('/').pop();
+    return collator.compare(nameA, nameB) ||
+      collator.compare(a.public_id, b.public_id) ||
+      (a.public_id < b.public_id ? -1 : a.public_id > b.public_id ? 1 : 0);
+  });
+}
+
 function setImageHints(el, options = {}) {
   if (!el) return;
   el.decoding = 'async';
@@ -428,7 +440,7 @@ async function loadMachines(config) {
     const machineDecks = await Promise.all(
       machines.map(async machine => ({
         machine,
-        images: await fetchCloudinaryImages(config.cloudName, machine.tag),
+        images: await fetchMachineImages(config.cloudName, machine.tag),
       }))
     );
 
@@ -621,7 +633,7 @@ async function loadSoldBuilds(config) {
     for (const machine of machines) {
       const machineId = String(machine.id);
       const machineToken = encodeURIComponent(machineId);
-      const images = await fetchCloudinaryImages(config.cloudName, machine.tag);
+      const images = await fetchMachineImages(config.cloudName, machine.tag);
       if (images.length === 0) continue;
       _machineIdByToken[machineToken] = machineId;
       _machineSpecs[machineId] = { title: machine.title, price: machine.price, description: machine.description || '', specs: machine.specs || null, images };

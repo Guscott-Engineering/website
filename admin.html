@@ -193,8 +193,9 @@
     <div class="login-error" id="login-error"></div>
     <button id="login-btn" onclick="handleLogin()">Authenticate</button>
     <div class="login-hint">
-      Enter a GitHub PAT with <strong>repo</strong> scope for<br>
-      <code>Guscott-Engineering/website</code>
+      Use a GitHub PAT with <strong>Contents: Read and write</strong> access to
+      <code>Guscott-Engineering/website</code> (or a classic PAT with <strong>repo</strong> scope).
+      Reading the listings does not confirm write access.
     </div>
   </div>
 </div>
@@ -287,7 +288,7 @@ function showToast(msg, type = 'success') {
   t.textContent = msg;
   c.appendChild(t);
   requestAnimationFrame(() => t.classList.add('show'));
-  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3500);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, type === 'error' ? 15000 : 3500);
 }
 
 function setLoading(on) {
@@ -311,14 +312,19 @@ function closeConfirm(confirmed = false) {
 }
 
 /* ── API ── */
+function githubAccessHint(status) {
+  return status === 401 || status === 403 || status === 404
+    ? ' Check that your token is valid and has Contents: Read and write access to Guscott-Engineering/website, your account can write to the repository, and any organization authorization is complete. Log out and sign in with a corrected token.'
+    : '';
+}
+
 async function fetchConfig(pat) {
   const resp = await fetch(API_BASE, {
     headers: { 'Authorization': `Bearer ${pat}`, 'Accept': 'application/vnd.github.v3+json' }
   });
   if (!resp.ok) {
     const body = await resp.json().catch(() => ({}));
-    const hint = resp.status === 401 || resp.status === 403 || resp.status === 404 ? ' — token may be expired, revoked or lacking Contents read/write access; log out and sign in with a new token' : '';
-    throw new Error(`GitHub API ${resp.status}: ${body.message || resp.statusText}${hint}`);
+    throw new Error(`GitHub API ${resp.status}: ${body.message || resp.statusText}.${githubAccessHint(resp.status)}`);
   }
   const data = await resp.json();
   fileSha = data.sha;
@@ -334,7 +340,10 @@ async function saveConfig(commitMsg) {
   const freshResp = await fetch(API_BASE, {
     headers: { 'Authorization': `Bearer ${pat}`, 'Accept': 'application/vnd.github.v3+json' }
   });
-  if (!freshResp.ok) throw new Error(`Failed to fetch current SHA: ${freshResp.status}`);
+  if (!freshResp.ok) {
+    const body = await freshResp.json().catch(() => ({}));
+    throw new Error(`Failed to fetch current SHA (${freshResp.status}): ${body.message || freshResp.statusText}.${githubAccessHint(freshResp.status)}`);
+  }
   const freshData = await freshResp.json();
   fileSha = freshData.sha;
 
@@ -354,7 +363,7 @@ async function saveConfig(commitMsg) {
   });
   if (!resp.ok) {
     const errBody = await resp.json().catch(() => ({}));
-    throw new Error(`Save failed (${resp.status}): ${errBody.message || resp.statusText}`);
+    throw new Error(`Save failed (${resp.status}): ${errBody.message || resp.statusText}.${githubAccessHint(resp.status)}`);
   }
   const result = await resp.json();
   fileSha = result.content.sha;
@@ -380,8 +389,7 @@ async function handleLogin() {
     showToast('Authenticated — config loaded');
   } catch (e) {
     sessionStorage.removeItem('gh_pat');
-    errEl.textContent = e.message.includes('401') ? 'Invalid token — check scopes & expiry.' :
-                        e.message.includes('404') ? 'Repo or file not found.' : e.message;
+    errEl.textContent = e.message;
   } finally {
     btn.disabled = false;
     btn.textContent = 'Authenticate';
@@ -435,11 +443,12 @@ function renderCard(key, m, isSold, isDraft = false) {
       ${specHTML ? `<div class="card-specs">${specHTML}</div>` : ''}
       <div class="card-actions">
         ${isDraft
-          ? `<button class="card-btn publish" onclick="publishMachine('${key}')">Publish → Available</button>`
+          ? `<button class="card-btn publish" onclick="publishMachine('${key}')">Publish → ${m.sold === true ? 'Portfolio' : 'Available'}</button>`
           : isSold
           ? `<button class="card-btn unsell" onclick="moveMachine('${key}',false)">← Move back to Available</button>`
           : `<button class="card-btn sell" onclick="moveMachine('${key}',true)">Mark as Sold → Portfolio</button>`
         }
+        ${!isDraft ? `<button class="card-btn edit" onclick="unpublishMachine('${key}')">Unpublish → Drafts</button>` : ''}
         <button class="card-btn edit" onclick="editMachine('${key}')">Edit</button>
         <button class="card-btn delete" onclick="deleteMachine('${key}')">Delete</button>
       </div>
@@ -612,6 +621,27 @@ async function publishMachine(key) {
     showToast(`Published "${machine.title || key}"`);
   } catch (e) {
     showToast('Publish failed: ' + e.message, 'error');
+  } finally { setLoading(false); }
+}
+
+async function unpublishMachine(key) {
+  if (busy) return;
+  setLoading(true);
+  try {
+    await fetchConfig(getPAT());
+    const machine = config.images.machines[key];
+    if (!machine) throw new Error(`Machine ${key} not found`);
+    if (machine.draft === true) {
+      showToast(`${machine.title || key} is already in Drafts`);
+      return;
+    }
+    machine.draft = true;
+    await saveConfig(`admin: unpublish ${key}`);
+    await fetchConfig(getPAT());
+    render();
+    showToast(`Moved "${machine.title || key}" to Drafts`);
+  } catch (e) {
+    showToast('Unpublish failed: ' + e.message, 'error');
   } finally { setLoading(false); }
 }
 
