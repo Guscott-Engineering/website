@@ -218,7 +218,7 @@
       "m14": {
         "tag": "PC13",
         "title": "Custom PC Workstation 13",
-        "price": "550",
+        "price": "$550",
         "description": "Custom-built gaming and everyday PC, fully tested, cleaned, and ready to plug and play. Great for 1080p esports gaming, school or work, streaming, and heavy multitasking, with plenty of cooling and an upgrade path for a stronger GPU.",
         "specs": {
           "CPU": "Intel Core i7-9700K (8 cores / 8 threads, up to 4.9 GHz boost)",
