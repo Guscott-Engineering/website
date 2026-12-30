@@ -143,7 +143,8 @@
         "tag": "PC9",
         "title": "Custom PC Workstation 09",
         "price": "Contact for price",
-        "specs": {}
+        "specs": {},
+        "sold": true
       },
       "m11": {
         "tag": "PC10",
