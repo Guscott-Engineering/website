@@ -68,7 +68,8 @@
         "tag": "PC4",
         "title": "Custom PC Workstation 04",
         "price": "$1200",
-        "specs": {}
+        "specs": {},
+        "sold": true
       },
       "m5": {
         "tag": "PC5",
