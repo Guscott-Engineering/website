@@ -301,13 +301,13 @@ function openConfirm(title, message) {
     confirmResolver = resolve;
     document.getElementById('confirm-title').textContent = title;
     document.getElementById('confirm-message').textContent = message;
-    document.getElementById('confirm-btn').onclick = () => { closeConfirm(); resolve(true); };
+    document.getElementById('confirm-btn').onclick = () => closeConfirm(true);
     document.getElementById('confirm-overlay').classList.add('show');
   });
 }
-function closeConfirm() {
+function closeConfirm(confirmed = false) {
   document.getElementById('confirm-overlay').classList.remove('show');
-  if (confirmResolver) { confirmResolver(false); confirmResolver = null; }
+  if (confirmResolver) { confirmResolver(confirmed); confirmResolver = null; }
 }
 
 /* ── API ── */
@@ -435,13 +435,13 @@ function renderCard(key, m, isSold, isDraft = false) {
       ${specHTML ? `<div class="card-specs">${specHTML}</div>` : ''}
       <div class="card-actions">
         ${isDraft
-          ? `<button class="card-btn publish" onclick="publishMachine('${key}')" ${busy?'disabled':''}>Publish → Available</button>`
+          ? `<button class="card-btn publish" onclick="publishMachine('${key}')">Publish → Available</button>`
           : isSold
-          ? `<button class="card-btn unsell" onclick="moveMachine('${key}',false)" ${busy?'disabled':''}>← Move back to Available</button>`
-          : `<button class="card-btn sell" onclick="moveMachine('${key}',true)" ${busy?'disabled':''}>Mark as Sold → Portfolio</button>`
+          ? `<button class="card-btn unsell" onclick="moveMachine('${key}',false)">← Move back to Available</button>`
+          : `<button class="card-btn sell" onclick="moveMachine('${key}',true)">Mark as Sold → Portfolio</button>`
         }
-        <button class="card-btn edit" onclick="editMachine('${key}')" ${busy?'disabled':''}>Edit</button>
-        <button class="card-btn delete" onclick="deleteMachine('${key}')" ${busy?'disabled':''}>Delete</button>
+        <button class="card-btn edit" onclick="editMachine('${key}')">Edit</button>
+        <button class="card-btn delete" onclick="deleteMachine('${key}')">Delete</button>
       </div>
     </div>`;
 }

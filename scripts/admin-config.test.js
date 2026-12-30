@@ -39,3 +39,39 @@ test('admin config preserves Unicode across repeated reads and saves', async () 
   }
   assert.deepEqual(JSON.parse(Buffer.from(content, 'base64').toString('utf8')), original);
 });
+
+test('listing actions remain usable after rendering during a loading operation', () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const start = html.indexOf('function renderCard(');
+  const end = html.indexOf('function esc(', start);
+  assert.ok(start !== -1 && end !== -1);
+  const context = vm.createContext({ busy: true, esc: value => value });
+  vm.runInContext(html.slice(start, end), context);
+
+  for (const [sold, draft] of [[false, false], [true, false], [false, true]]) {
+    const card = context.renderCard('m1', { title: 'PC' }, sold, draft);
+    assert.doesNotMatch(card, /\sdisabled(?:\s|>)/);
+  }
+});
+
+test('confirmation resolves true on confirm and false on cancel', async () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'admin.html'), 'utf8');
+  const start = html.indexOf('let confirmResolver = null;');
+  const end = html.indexOf('/* ── API ── */', start);
+  assert.ok(start !== -1 && end !== -1);
+  const elements = Object.fromEntries(
+    ['confirm-title', 'confirm-message', 'confirm-btn', 'confirm-overlay'].map(id => [
+      id, { classList: { add() {}, remove() {} } },
+    ])
+  );
+  const context = vm.createContext({ document: { getElementById: id => elements[id] } });
+  vm.runInContext(html.slice(start, end), context);
+
+  const confirmed = context.openConfirm('Delete', 'Are you sure?');
+  elements['confirm-btn'].onclick();
+  assert.equal(await confirmed, true);
+
+  const cancelled = context.openConfirm('Delete', 'Are you sure?');
+  context.closeConfirm();
+  assert.equal(await cancelled, false);
+});
